@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101522">
+<meta name="description" content="جعبه ابزار هوشمند گوشی شما">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg">
+<title>TARHINO TOOLS</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:#101522;
+ color:white;
+ font-family:Tahoma,Arial;
+ padding:22px;
+}
+header{margin:25px 0 35px}
+h1{font-size:27px;color:#7c9cff}
+p{color:#9ba8bd;line-height:1.8}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+}
+.tool{
+ background:#1b2638;
+ border:1px solid #29364b;
+ border-radius:20px;
+ padding:25px 10px;
+ color:white;
+ text-align:center;
+ cursor:pointer;
+ min-height:150px;
+ font:inherit;
+}
+.tool:active{transform:scale(.97)}
+.emoji{
+ display:block;
+ font-size:35px;
+ margin-bottom:15px;
+}
+#panel{
+ margin-top:22px;
+ background:#1b2638;
+ border-radius:18px;
+ padding:18px;
+ display:none;
+}
+input,textarea,button{
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border:0;
+ border-radius:10px;
+ font:inherit;
+}
+input,textarea{
+ background:#101522;
+ color:white;
+ border:1px solid #34425b;
+}
+button{
+ background:#647fff;
+ color:white;
+ cursor:pointer;
+}
+.secondary{background:#34425b}
+#result{
+ color:#a8bcff;
+ margin-top:12px;
+ line-height:1.8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🧰 TARHINO TOOLS</h1>
+<p>جعبه ابزار هوشمند گوشی شما</p>
+</header>
+
+<div class="grid">
+
+<button class="tool" onclick="openTool('calc')">
+<span class="emoji">🧮</span>ماشین حساب
+</button>
+
+<button class="tool" onclick="openTool('convert')">
+<span class="emoji">📏</span>تبدیل واحد
+</button>
+
+<button class="tool" onclick="openTool('notes')">
+<span class="emoji">📝</span>یادداشت
+</button>
+
+<button class="tool" onclick="openTool('about')">
+<span class="emoji">⚙️</span>درباره برنامه
+</button>
+
+</div>
+
+<div id="panel"></div>
+
+<script>
+const panel=document.getElementById("panel");
+
+function openTool(type){
+panel.style.display="block";
+
+if(type==="calc"){
+panel.innerHTML=`
+<h2>🧮 ماشین حساب</h2>
+<input id="a" type="number" step="any" placeholder="عدد اول">
+<input id="b" type="number" step="any" placeholder="عدد دوم">
+<button onclick="calculate('+')">جمع +</button>
+<button onclick="calculate('-')">تفریق −</button>
+<button onclick="calculate('*')">ضرب ×</button>
+<button onclick="calculate('/')">تقسیم ÷</button>
+<div id="result"></div>`;
+}
+
+if(type==="convert"){
+panel.innerHTML=`
+<h2>📏 تبدیل واحد</h2>
+<input id="meter" type="number" placeholder="مقدار بر حسب متر">
+<button onclick="convert()">تبدیل کن</button>
+<div id="result"></div>`;
+}
+
+if(type==="notes"){
+panel.innerHTML=`
+<h2>📝 یادداشت</h2>
+<textarea id="note" rows="6" placeholder="یادداشتت را بنویس"></textarea>
+<button onclick="saveNote()">ذخیره یادداشت</button>
+<div id="result"></div>`;
+document.getElementById("note").value=
+localStorage.getItem("tarhino_note")||"";
+}
+
+if(type==="about"){
+panel.innerHTML=`
+<h2>⚙️ درباره برنامه</h2>
+<p>TARHINO TOOLS</p>
+<p>نسخه 1.0</p>
+<p>ساخته شده با عشق ❤️</p>`;
+}
+
+panel.scrollIntoView({behavior:"smooth"});
+}
+
+function calculate(op){
+let aText=document.getElementById("a").value;
+let bText=document.getElementById("b").value;
+let result=document.getElementById("result");
+
+if(aText===""||bText===""){
+result.innerText="هر دو عدد را وارد کن";
+return;
+}
+
+let a=Number(aText);
+let b=Number(bText);
+let r;
+
+if(op==="+")r=a+b;
+if(op==="-")r=a-b;
+if(op==="*")r=a*b;
+if(op==="/")r=b===0?"تقسیم بر صفر ممکن نیست":a/b;
+
+result.innerText="نتیجه: "+r;
+}
+
+function convert(){
+let value=document.getElementById("meter").value;
+
+if(value===""){
+document.getElementById("result").innerText="مقدار را وارد کن";
+return;
+}
+
+document.getElementById("result").innerText=
+"نتیجه: "+(Number(value)*100)+" سانتی‌متر";
+}
+
+function saveNote(){
+let value=document.getElementById("note").value;
+
+localStorage.setItem("tarhino_note",value);
+
+document.getElementById("result").innerText=
+"یادداشت ذخیره شد ❤️";
+}
+
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+</script>
+
+</body>
+</html>
